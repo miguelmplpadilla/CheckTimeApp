@@ -1,0 +1,88 @@
+<div class="team-page">
+  <section class="card profile" aria-labelledby="profile-title">
+    <h2 id="profile-title" class="section-title">Mi perfil</h2>
+
+    @if (loadError(); as e) {
+      <p class="error" role="alert">{{ e }}</p>
+    }
+
+    @if (me(); as m) {
+      @if (!editing()) {
+        <button type="button" class="edit" aria-label="Editar perfil" title="Editar perfil"
+                data-testid="edit-profile" (click)="startEditing()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zm17.7-10.2a1 1 0 0 0 0-1.42l-2.33-2.33a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+          </svg>
+        </button>
+        <div class="profile-view" data-testid="profile-view">
+          <app-avatar class="big" [src]="m.photoUrl" [name]="fullName()" />
+          <h3 data-testid="my-name" [class.placeholder]="!fullName()">{{ fullName() || 'Sin nombre' }}</h3>
+          <p class="job" data-testid="my-job">{{ m.jobTitle || 'Sin puesto indicado' }}</p>
+          @if (!fullName()) {
+            <p class="hint-edit">Pulsa el lápiz para completar tu perfil.</p>
+          }
+        </div>
+      } @else {
+        <form class="profile-form" data-testid="profile-form" (submit)="$event.preventDefault(); save()">
+          <div class="photo-edit">
+            <app-avatar class="big" [src]="previewPhoto()" [name]="firstName() + ' ' + lastName()" />
+            <div class="photo-actions">
+              <label class="file-btn">
+                Cambiar foto
+                <input #fileInput type="file" accept="image/jpeg,image/png,image/webp,image/gif"
+                       data-testid="photo-input" (change)="onFileChosen(fileInput)" />
+              </label>
+              @if (previewPhoto()) {
+                <button type="button" class="link" data-testid="remove-photo" (click)="removePhoto()">Quitar foto</button>
+              }
+              <span class="hint">JPG, PNG, WebP o GIF. Máx. 2 MB.</span>
+            </div>
+          </div>
+
+          <label for="first-name">Nombre</label>
+          <input id="first-name" type="text" maxlength="100" autocomplete="given-name" required
+                 [value]="firstName()" (input)="firstName.set($any($event.target).value)" />
+
+          <label for="last-name">Apellidos</label>
+          <input id="last-name" type="text" maxlength="100" autocomplete="family-name" required
+                 [value]="lastName()" (input)="lastName.set($any($event.target).value)" />
+
+          <label for="job-title">Puesto de trabajo</label>
+          <input id="job-title" type="text" maxlength="100" autocomplete="organization-title"
+                 placeholder="Por ejemplo: Desarrollador frontend"
+                 [value]="jobTitle()" (input)="jobTitle.set($any($event.target).value)" />
+
+          @if (formError(); as e) {
+            <p class="error" role="alert">{{ e }}</p>
+          }
+
+          <div class="form-actions">
+            <button type="button" class="secondary" (click)="cancel()">Cancelar</button>
+            <button type="submit" class="primary" data-testid="save-profile" [disabled]="saving()">
+              {{ saving() ? 'Guardando…' : 'Guardar' }}
+            </button>
+          </div>
+        </form>
+      }
+    }
+  </section>
+
+  <section class="card colleagues" aria-labelledby="colleagues-title">
+    <h2 id="colleagues-title" class="section-title">
+      Compañeros <span class="count">{{ colleagues().length }}</span>
+    </h2>
+    <ul data-testid="colleagues">
+      @for (c of colleagues(); track c.id) {
+        <li>
+          <app-avatar [src]="c.photoUrl" [name]="nameOf(c)" />
+          <div class="info">
+            <span class="name">{{ nameOf(c) }}</span>
+            <span class="job">{{ c.jobTitle || 'Sin puesto indicado' }}</span>
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">Todavía no hay compañeros en el equipo.</li>
+      }
+    </ul>
+  </section>
+</div>

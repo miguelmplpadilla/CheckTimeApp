@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+.sidebar {
+  width: 220px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 0.75rem;
+  background: #fff;
+  border-right: 1px solid #e8eaed;
+}
+
+.brand {
+  padding: 0 0.75rem 1.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #202124;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  color: #3c4043;
+  text-decoration: none;
+  font-size: 0.95rem;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: #f1f3f4;
+  }
+
+  &.active {
+    background: #e8f0fe;
+    color: #1a73e8;
+    font-weight: 600;
+  }
+}

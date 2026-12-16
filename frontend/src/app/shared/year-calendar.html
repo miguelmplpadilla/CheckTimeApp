@@ -1,0 +1,55 @@
+<div class="months" data-testid="months">
+  @for (month of months(); track month.name) {
+    <div class="month">
+      <h3>{{ month.name }}</h3>
+      <div class="grid">
+        @for (w of weekdays; track $index) {
+          <span class="weekday">{{ w }}</span>
+        }
+        @for (_ of month.offset; track $index) {
+          <span></span>
+        }
+        @for (cell of month.days; track cell.iso) {
+          <button
+            type="button"
+            class="day"
+            [class]="(cell.scope ?? '') + ' ' + (cell.mark?.cssClass ?? '')"
+            [class.weekend]="cell.weekend"
+            [class.today]="cell.today"
+            [class.selected]="cell.iso === selectedDate()"
+            [attr.data-date]="cell.iso"
+            [attr.aria-label]="cell.ariaLabel"
+            (click)="dayClick.emit(cell.iso)"
+            (mouseenter)="showTooltip(cell, $event.target)"
+            (mouseleave)="hideTooltip()"
+            (focus)="showTooltip(cell, $event.target)"
+            (blur)="hideTooltip()"
+          >{{ cell.day }}</button>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+@if (hovered(); as h) {
+  <div class="day-tooltip" role="tooltip" data-testid="day-tooltip"
+       [class.below]="h.below" [style.left.px]="h.x" [style.top.px]="h.y">
+    <p class="tt-date">{{ h.tooltip.date | date: 'EEEE d MMMM' }}</p>
+    @for (hol of h.tooltip.holidays; track hol.name) {
+      <p class="tt-holiday">
+        <span class="tt-dot" [class]="'tt-dot ' + hol.scope"></span>
+        <span><strong>{{ hol.name }}</strong> · Festivo {{ scopeLabels[hol.scope].toLowerCase() }}</span>
+      </p>
+    }
+    @if (h.tooltip.mark; as mark) {
+      <p class="tt-mark-title">{{ mark.label }}</p>
+      @if (mark.lines?.length) {
+        <ul>
+          @for (line of mark.lines; track $index) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+      }
+    }
+  </div>
+}

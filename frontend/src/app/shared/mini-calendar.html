@@ -1,0 +1,37 @@
+<div class="mini" data-testid="mini-calendar">
+  <header>
+    <button type="button" class="nav" aria-label="Mes anterior" (click)="move(-1)">‹</button>
+    <span class="title" data-testid="mini-title">{{ title() }}</span>
+    <button type="button" class="nav" aria-label="Mes siguiente" (click)="move(1)">›</button>
+  </header>
+  <div class="grid">
+    @for (w of weekdays; track $index) {
+      <span class="weekday">{{ w }}</span>
+    }
+    @for (_ of offset(); track $index) {
+      <span></span>
+    }
+    @for (d of days(); track d.iso) {
+      <button
+        type="button"
+        class="day"
+        [class.weekend]="d.weekend"
+        [class.holiday]="d.holiday"
+        [class.blocked]="d.blocked"
+        [title]="d.blocked ? 'Ya tienes estos días pedidos' : ''"
+        [class.today]="d.today"
+        [class.in-range]="inRange(d.iso)"
+        [class.selected]="d.iso === value()"
+        [disabled]="d.disabled"
+        [attr.data-date]="d.iso"
+        [attr.aria-pressed]="d.iso === value()"
+        (click)="picked.emit(d.iso)"
+      >{{ d.day }}</button>
+    }
+  </div>
+  <p class="legend">
+    <span class="sw holiday"></span> Festivo
+    <span class="sw weekend"></span> Fin de semana
+    <span class="sw blocked"></span> Ya pedido
+  </p>
+</div>

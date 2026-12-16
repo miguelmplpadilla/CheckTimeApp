@@ -1,0 +1,40 @@
+<section class="clock" [class.paused]="status()?.state === 'PAUSED'">
+  <p class="label">Tiempo trabajado hoy</p>
+  <p class="time" data-testid="worked">{{ format(workedMillis()) }}</p>
+
+  @if (status()?.state === 'PAUSED') {
+    <p class="pause" data-testid="pause">En pausa · {{ format(pauseMillis()) }}</p>
+  }
+
+  <div class="actions">
+    @switch (primaryAction()) {
+      @case ('pause') {
+        <button type="button" class="btn pause-btn" data-testid="primary"
+                aria-label="Pausar" title="Pausar" [disabled]="busy()" (click)="onPrimary()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+        </button>
+      }
+      @default {
+        <button type="button" class="btn play-btn" data-testid="primary"
+                [attr.aria-label]="primaryAction() === 'resume' ? 'Reanudar' : 'Fichar'"
+                [title]="primaryAction() === 'resume' ? 'Reanudar' : 'Fichar'"
+                [disabled]="busy()" (click)="onPrimary()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>
+        </button>
+      }
+    }
+
+    @if (showStop()) {
+      <button type="button" class="btn stop-btn" data-testid="stop"
+              aria-label="Desfichar" title="Desfichar" [disabled]="busy()" (click)="onStop()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
+      </button>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <app-clock-history [events]="history()" [elapsed]="historyElapsed()" />
+</section>

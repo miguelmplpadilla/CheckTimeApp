@@ -1,0 +1,15 @@
+<aside class="sidebar">
+  <div class="brand">CheckTime</div>
+  <nav aria-label="Navegación principal">
+    <ul>
+      @for (item of items; track item.path) {
+        <li>
+          <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+            <span>{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+</aside>

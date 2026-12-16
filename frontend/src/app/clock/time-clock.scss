@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+.clock {
+  width: 320px;
+  padding: 2rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  text-align: center;
+  font-family: system-ui, sans-serif;
+
+  &.paused .time {
+    color: #9aa0a6;
+  }
+}
+
+.label {
+  margin: 0;
+  color: #5f6368;
+  font-size: 0.9rem;
+}
+
+.time {
+  margin: 0.5rem 0;
+  font-size: 3rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #202124;
+}
+
+.pause {
+  margin: 0 0 0.5rem;
+  color: #e37400;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.btn {
+  width: 64px;
+  height: 64px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: transform 0.1s, opacity 0.2s;
+
+  svg {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+  }
+
+  &:hover:not(:disabled) {
+    transform: scale(1.05);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.play-btn { background: #1e8e3e; }
+.pause-btn { background: #f29900; }
+.stop-btn { background: #d93025; }
+
+.error {
+  margin: 1rem 0 0;
+  color: #d93025;
+  font-size: 0.85rem;
+}

@@ -1,0 +1,165 @@
+@use '../shared/palette' as *;
+
+:host {
+  display: block;
+  width: 100%;
+  max-width: 1400px;
+  align-self: flex-start;
+  font-family: system-ui, sans-serif;
+}
+
+
+.calendar-page {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.year-card, .card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
+
+.year-card {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+.year-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  h2 { margin: 0; font-size: 1.6rem; color: #202124; min-width: 4ch; text-align: center; }
+}
+
+.nav {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #f1f3f4;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  &:hover { background: #e8eaed; }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+  font-size: 0.8rem;
+}
+
+.chip {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  color: #fff;
+  &.NATIONAL { background: $national; }
+  &.REGIONAL { background: $regional; }
+  &.LOCAL { background: $local; }
+  &.team { background: $team-bg; color: $team-fg; }
+}
+
+.loading { color: #80868b; align-self: center; }
+
+.side {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.card {
+  padding: 1.25rem;
+  h2 { margin: 0 0 0.75rem; font-size: 1.05rem; color: #202124; }
+}
+
+.holiday-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 360px;
+  overflow-y: auto;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.4rem 0;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    margin-top: 0.3rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    &.NATIONAL { background: $national; }
+    &.REGIONAL { background: $regional; }
+    &.LOCAL { background: $local; }
+  }
+
+  .info { flex: 1; display: flex; flex-direction: column; }
+  .name { font-size: 0.88rem; color: #202124; }
+  .meta { font-size: 0.75rem; color: #80868b; &::first-letter { text-transform: uppercase; } }
+  .empty { color: #9aa0a6; font-size: 0.85rem; }
+}
+
+.remove {
+  border: none;
+  background: none;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: #80868b;
+  cursor: pointer;
+  &:hover { color: $national; }
+}
+
+.add-local {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  h3 { margin: 0; font-size: 0.9rem; color: #202124; }
+  .hint { margin: 0; font-size: 0.75rem; color: #80868b; }
+
+  input {
+    padding: 0.5rem 0.65rem;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.85rem;
+  }
+
+  button {
+    padding: 0.55rem;
+    border: none;
+    border-radius: 8px;
+    background: $local;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    &:hover { filter: brightness(1.1); }
+  }
+}
+
+.error {
+  margin: 0.5rem 0;
+  color: $national;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .calendar-page { flex-direction: column; }
+  .side { width: 100%; }
+}

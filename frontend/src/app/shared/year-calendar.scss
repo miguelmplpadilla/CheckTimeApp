@@ -1,0 +1,143 @@
+@use 'palette' as *;
+
+:host {
+  display: block;
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem 1.25rem;
+}
+
+.month h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  color: #202124;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.weekday {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #80868b;
+  padding-bottom: 0.25rem;
+}
+
+.day {
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  color: #3c4043;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+
+  &:hover { background: #f1f3f4; }
+  &.weekend { color: #9aa0a6; }
+  &.today { box-shadow: inset 0 0 0 2px #1a73e8; font-weight: 700; }
+  &.selected { outline: 2px dashed $local; outline-offset: -2px; }
+
+  &.NATIONAL, &.REGIONAL, &.LOCAL { color: #fff; font-weight: 600; }
+  &.NATIONAL { background: $national; }
+  &.REGIONAL { background: $regional; }
+  &.LOCAL { background: $local; }
+
+  // Dias libres solicitados
+  &.leave-PENDING { background: $pending-bg; color: $pending-fg; font-weight: 600; box-shadow: inset 0 0 0 1px $pending-fg; }
+  &.leave-APPROVED { background: $approved; color: #fff; font-weight: 600; }
+
+  // Vacaciones del equipo (pagina de calendario)
+  &.team-leave { background: $team-bg; color: $team-fg; font-weight: 600; }
+  &.team-leave.mine { box-shadow: inset 0 0 0 2px $team-fg; }
+}
+
+/* Recuadro emergente al pasar el raton por un dia */
+.day-tooltip {
+  position: fixed;
+  z-index: 50;
+  transform: translate(-50%, -100%);
+  max-width: 280px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: #202124;
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+  pointer-events: none;
+
+  &.below { transform: translate(-50%, 0); }
+
+  p { margin: 0; }
+  .tt-date { color: #bdc1c6; font-size: 0.72rem; margin-bottom: 0.3rem; &::first-letter { text-transform: uppercase; } }
+  .tt-holiday { display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 0.15rem; }
+  .tt-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    &.NATIONAL { background: #f28b82; }
+    &.REGIONAL { background: #fdd663; }
+    &.LOCAL { background: #d7aefb; }
+  }
+  .tt-mark-title { margin-top: 0.3rem; font-weight: 600; }
+  ul { margin: 0.2rem 0 0; padding-left: 1rem; }
+  li { margin: 0.1rem 0; }
+}
+
+/* Version compacta: 4 columnas x 3 filas que llenan el alto disponible, sin scroll. */
+:host(.compact) {
+  height: 100%;
+  min-height: 0;
+
+  .months {
+    height: 100%;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 0.75rem 1rem;
+  }
+
+  .month {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .month h3 {
+    margin-bottom: 0.2rem;
+    font-size: 0.8rem;
+  }
+
+  .grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: auto repeat(6, 1fr);
+    gap: 1px;
+  }
+
+  .weekday {
+    font-size: 0.6rem;
+    padding-bottom: 0.1rem;
+  }
+
+  .day {
+    aspect-ratio: auto;
+    min-height: 0;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    padding: 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  :host(.compact) .months {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+  }
+}

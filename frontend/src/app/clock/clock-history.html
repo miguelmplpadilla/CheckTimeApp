@@ -1,0 +1,26 @@
+<div class="history">
+  <h2>Historial</h2>
+  <div class="list" data-testid="history">
+    @for (group of groups(); track group.day) {
+      <h3 class="day">{{ group.rows[0].at | date: 'EEEE d MMM y' }}</h3>
+      <ul>
+        @for (row of group.rows; track row.at + row.type) {
+          <li [class]="row.type" [class.ongoing]="row.ongoing">
+            <span class="dot"></span>
+            <span class="info">
+              <span class="type">{{ labels[row.type] }}</span>
+              @if (row.shownMillis !== null) {
+                <span class="duration" data-testid="duration">
+                  {{ states[row.type] }} {{ formatDuration(row.shownMillis) }}@if (row.ongoing) { · en curso}
+                </span>
+              }
+            </span>
+            <time [attr.datetime]="row.at">{{ row.at | date: 'HH:mm:ss' }}</time>
+          </li>
+        }
+      </ul>
+    } @empty {
+      <p class="empty">Aún no hay fichajes.</p>
+    }
+  </div>
+</div>

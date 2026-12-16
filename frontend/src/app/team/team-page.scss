@@ -1,0 +1,228 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+  height: calc(100vh - 4rem);
+  align-self: stretch;
+  font-family: system-ui, sans-serif;
+}
+
+.team-page {
+  height: 100%;
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.section-title {
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5f6368;
+
+  .count {
+    margin-left: 0.35rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: #e8f0fe;
+    color: #1a73e8;
+  }
+}
+
+/* --- Perfil --- */
+.profile {
+  position: relative;
+  width: 340px;
+  flex-shrink: 0;
+}
+
+app-avatar.big {
+  --avatar-size: 112px;
+}
+
+.profile-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.25rem;
+
+  app-avatar { margin-bottom: 0.75rem; }
+}
+
+.profile-view h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: #202124;
+  &.placeholder { color: #9aa0a6; }
+}
+
+.hint-edit {
+  margin: 0.75rem 0 0;
+  font-size: 0.82rem;
+  color: #80868b;
+}
+
+.edit {
+  /* Esquina superior derecha de la tarjeta: no ocupa sitio, asi no descentra nada. */
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #5f6368;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+
+  svg { width: 18px; height: 18px; fill: currentColor; }
+  &:hover { background: #f1f3f4; color: #1a73e8; }
+}
+
+.job {
+  margin: 0;
+  color: #5f6368;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  label:not(.file-btn) {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #5f6368;
+  }
+
+  input[type='text'] {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.95rem;
+    &:focus { outline: 2px solid #1a73e8; outline-offset: -1px; border-color: transparent; }
+  }
+}
+
+.photo-edit {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+
+  app-avatar.big { --avatar-size: 88px; }
+}
+
+.photo-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.file-btn {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1a73e8;
+  cursor: pointer;
+
+  input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  &:focus-within { outline: 2px solid #1a73e8; }
+  &:hover { background: #f8f9fa; }
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  color: #d93025;
+  cursor: pointer;
+}
+
+.hint {
+  font-size: 0.72rem;
+  color: #80868b;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+
+  button {
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .secondary { border: 1px solid #dadce0; background: #fff; color: #3c4043; }
+  .secondary:disabled { opacity: 0.5; cursor: default; }
+  .primary { border: none; background: #1a73e8; color: #fff; }
+  .primary:disabled { background: #a8c7fa; cursor: default; }
+}
+
+.error {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: #d93025;
+}
+
+/* --- Compañeros --- */
+.colleagues {
+  flex: 1;
+  min-width: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.7rem 0.25rem;
+    border-bottom: 1px solid #f1f3f4;
+    &:last-child { border-bottom: none; }
+  }
+
+  .info { display: flex; flex-direction: column; min-width: 0; }
+  .name { font-weight: 600; color: #202124; }
+  .job { font-size: 0.85rem; color: #5f6368; }
+  .empty { color: #9aa0a6; font-size: 0.9rem; }
+}
+
+@media (max-width: 800px) {
+  :host { height: auto; }
+  .team-page { flex-direction: column; align-items: stretch; }
+  .profile { width: 100%; }
+}

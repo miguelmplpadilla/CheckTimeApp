@@ -1,0 +1,46 @@
+<section class="card" aria-labelledby="notifications-title">
+  <h2 id="notifications-title">Notificaciones</h2>
+
+  @if (error()) {
+    <p class="error" role="alert">No se han podido cargar las notificaciones</p>
+  } @else if (view(); as v) {
+    <h3>Próximos eventos</h3>
+    <ul data-testid="events">
+      @for (item of v.upcomingEvents; track item.id) {
+        <li class="event">
+          <div class="date">
+            <span class="day">{{ item.date | date: 'd' }}</span>
+            <span class="month">{{ item.date | date: 'MMM' }}</span>
+          </div>
+          <div class="body">
+            <span class="title">{{ item.title }}</span>
+            <span class="meta">{{ item.date | date: 'EEEE · HH:mm' }}</span>
+            @if (item.message) {
+              <span class="message">{{ item.message }}</span>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">No hay eventos próximos.</li>
+      }
+    </ul>
+
+    <h3>Avisos</h3>
+    <ul data-testid="notices">
+      @for (item of v.notices; track item.id) {
+        <li class="notice">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="body">
+            <span class="title">{{ item.title }}</span>
+            @if (item.message) {
+              <span class="message">{{ item.message }}</span>
+            }
+            <span class="meta">{{ item.date | date: 'd MMM · HH:mm' }}</span>
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">No hay avisos.</li>
+      }
+    </ul>
+  }
+</section>

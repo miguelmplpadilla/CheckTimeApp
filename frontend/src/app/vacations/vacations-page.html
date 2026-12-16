@@ -1,0 +1,81 @@
+<div class="vacations-page">
+  <aside class="side">
+    <section class="card request">
+      <h2>Pedir días libres</h2>
+      <label for="leave-type">Motivo</label>
+      <select id="leave-type" data-testid="leave-type"
+              [value]="selectedType()" (change)="selectedType.set($any($event.target).value)">
+        @for (t of leaveTypes; track t.value) {
+          <option [value]="t.value" [selected]="t.value === selectedType()">{{ t.label }}</option>
+        }
+      </select>
+      <button type="button" class="primary" data-testid="open-dialog" (click)="openDialog()">
+        Seleccionar días
+      </button>
+      @if (notice(); as n) {
+        <p class="notice" role="status">{{ n }}</p>
+      }
+    </section>
+
+    <section class="card list">
+      <h2>Mis solicitudes {{ year() }}</h2>
+      @if (pendingDays() > 0) {
+        <p class="pending-total">{{ pendingDays() }} {{ pendingDays() === 1 ? 'día pendiente' : 'días pendientes' }} de aprobación</p>
+      }
+      <ul data-testid="requests">
+        @for (r of requests(); track r.id) {
+          <li>
+            <div class="info">
+              <span class="type">{{ typeLabels[r.type] }}</span>
+              <span class="range">
+                {{ r.startDate | date: 'd MMM' }}@if (r.endDate !== r.startDate) { – {{ r.endDate | date: 'd MMM y' }} } @else { {{ r.startDate | date: 'y' }} }
+              </span>
+              <span class="days">{{ r.workingDays }} {{ r.workingDays === 1 ? 'día laborable' : 'días laborables' }}</span>
+              @if (r.message) {
+                <span class="message">“{{ r.message }}”</span>
+              }
+              @if (r.status === 'PENDING') {
+                <span class="approver">La tiene que aprobar {{ r.approverName ?? approverName() }}</span>
+              } @else if (r.status === 'REJECTED') {
+                <span class="approver">No aceptada: contacta con {{ r.approverName ?? approverName() }}</span>
+              }
+            </div>
+            <span class="status" [class]="'status ' + r.status">{{ statusLabels[r.status] }}</span>
+          </li>
+        } @empty {
+          <li class="empty">Aún no has pedido días este año.</li>
+        }
+      </ul>
+    </section>
+  </aside>
+
+  <section class="card calendar">
+    <header>
+      <button type="button" class="nav" aria-label="Año anterior" (click)="changeYear(-1)">‹</button>
+      <h2 data-testid="year">{{ year() }}</h2>
+      <button type="button" class="nav" aria-label="Año siguiente" (click)="changeYear(1)">›</button>
+      <div class="legend">
+        <span><i class="sw pending"></i>Pendiente</span>
+        <span><i class="sw national"></i>Festivo nacional</span>
+        <span><i class="sw regional"></i>Autonómico</span>
+        <span><i class="sw local"></i>Local</span>
+      </div>
+    </header>
+    @if (error(); as e) {
+      <p class="error" role="alert">{{ e }}</p>
+    }
+    <div class="calendar-body">
+      <app-year-calendar [year]="year()" [holidays]="holidays()" [marks]="marks()" [compact]="true" />
+    </div>
+  </section>
+</div>
+
+@if (dialogOpen() && selectedType(); as type) {
+  <app-leave-request-dialog
+    [type]="$any(type)"
+    [municipalityCode]="municipality()?.code ?? null"
+    [approverName]="approverName()"
+    (closed)="dialogOpen.set(false)"
+    (created)="onCreated($event)"
+  />
+}

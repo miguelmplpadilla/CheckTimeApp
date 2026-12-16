@@ -1,0 +1,50 @@
+<div class="picker">
+  <label for="municipality-search">Ubicación de la empresa</label>
+  @if (selected(); as m) {
+    <p class="current" data-testid="current-municipality">
+      <strong>{{ m.name }}</strong>
+      <span>{{ m.province }} · {{ m.community }}</span>
+    </p>
+  } @else {
+    <p class="current none">Elige el municipio para ver sus festivos autonómicos y locales.</p>
+  }
+  <div class="field">
+    <input
+      id="municipality-search"
+      type="search"
+      autocomplete="off"
+      placeholder="Buscar pueblo o ciudad…"
+      role="combobox"
+      aria-controls="municipality-results"
+      [attr.aria-expanded]="open() && results().length > 0"
+      [value]="query()"
+      (input)="onInput($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+      (focus)="open.set(results().length > 0)"
+      (blur)="onBlur()"
+    />
+    @if (open() && query().trim().length >= 2) {
+      <ul id="municipality-results" role="listbox" data-testid="municipality-results">
+        @for (m of results(); track m.code; let i = $index) {
+          <li
+            role="option"
+            [attr.aria-selected]="i === highlighted()"
+            [class.highlighted]="i === highlighted()"
+            (mousedown)="$event.preventDefault()"
+            (click)="choose(m)"
+            (mouseenter)="highlighted.set(i)"
+          >
+            <span class="name">{{ m.name }}</span>
+            <span class="where">{{ m.province }}</span>
+          </li>
+        } @empty {
+          @if (failed()) {
+            <li class="empty error" role="alert">No se puede conectar con el servidor. Comprueba que el backend está arrancado.</li>
+          } @else {
+            <li class="empty">Sin resultados</li>
+          }
+        }
+      </ul>
+    }
+  </div>
+</div>

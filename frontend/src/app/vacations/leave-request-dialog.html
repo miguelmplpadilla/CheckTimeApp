@@ -1,0 +1,78 @@
+<div class="backdrop" (click)="close()"></div>
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="leave-dialog-title" data-testid="leave-dialog">
+  <header>
+    <h2 id="leave-dialog-title">Solicitar {{ typeLabels[type()].toLowerCase() }}</h2>
+    <button type="button" class="close" aria-label="Cerrar" (click)="close()">×</button>
+  </header>
+
+  <div class="fields">
+    <div class="field">
+      <span class="label">Desde</span>
+      <button #startButton type="button" class="date-btn" data-testid="start-btn"
+              [class.active]="open() === 'start'" [attr.aria-expanded]="open() === 'start'" (click)="toggle('start')">
+        {{ start() ? (start() | date: 'EEE d MMM y') : 'Elegir día' }}
+      </button>
+      @if (open() === 'start') {
+        <div class="popover">
+          <app-mini-calendar [value]="start()" [min]="minStart()" [holidayDates]="holidayDates()"
+                             [blockedDates]="blockedDates()"
+                             [rangeStart]="start()" [rangeEnd]="end()"
+                             (picked)="pick('start', $event)" (yearShown)="loadYear($event)" />
+        </div>
+      }
+    </div>
+
+    <div class="field">
+      <span class="label">Hasta</span>
+      <button type="button" class="date-btn" data-testid="end-btn"
+              [class.active]="open() === 'end'" [attr.aria-expanded]="open() === 'end'" (click)="toggle('end')">
+        {{ end() ? (end() | date: 'EEE d MMM y') : 'Elegir día' }}
+      </button>
+      @if (open() === 'end') {
+        <div class="popover">
+          <app-mini-calendar [value]="end()" [min]="start() ?? minStart()" [max]="endMax()"
+                             [holidayDates]="holidayDates()" [blockedDates]="blockedDates()"
+                             [rangeStart]="start()" [rangeEnd]="end()"
+                             (picked)="pick('end', $event)" (yearShown)="loadYear($event)" />
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="message-field">
+    <label for="leave-message">Mensaje para {{ approverName() }} <span class="optional">(opcional)</span></label>
+    <textarea id="leave-message" data-testid="message" rows="3" [maxLength]="maxMessage"
+              placeholder="Por ejemplo: me voy de viaje con la familia"
+              [value]="message()" (input)="message.set($any($event.target).value)"></textarea>
+    <span class="counter">{{ message().length }}/{{ maxMessage }}</span>
+  </div>
+
+  <div class="summary" data-testid="summary" aria-live="polite">
+    @if (calculating()) {
+      <p class="muted">Calculando días…</p>
+    } @else if (summary(); as s) {
+      <p class="total"><strong>{{ s.workingDays }}</strong> {{ s.workingDays === 1 ? 'día laborable' : 'días laborables' }}</p>
+      <p class="muted">
+        {{ s.calendarDays }} {{ s.calendarDays === 1 ? 'día natural' : 'días naturales' }} ·
+        no cuentan {{ s.weekendDays }} de fin de semana y {{ s.holidayDays }} {{ s.holidayDays === 1 ? 'festivo' : 'festivos' }}
+      </p>
+    } @else {
+      <p class="muted">Elige el primer y el último día libre.</p>
+    }
+    @if (error(); as e) {
+      <p class="error" role="alert">{{ e }}</p>
+    }
+  </div>
+
+  <p class="approver" data-testid="approver-info">
+    La solicitud quedará <strong>pendiente</strong> hasta que <strong>{{ approverName() }}</strong> la apruebe.
+    Si no te la acepta, contacta con {{ approverName() }}.
+  </p>
+
+  <footer>
+    <button type="button" class="secondary" (click)="close()">Cancelar</button>
+    <button type="button" class="primary" data-testid="submit" [disabled]="!canSubmit()" (click)="submit()">
+      {{ submitting() ? 'Enviando…' : 'Solicitar' }}
+    </button>
+  </footer>
+</div>

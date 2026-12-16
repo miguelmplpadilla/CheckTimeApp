@@ -1,0 +1,68 @@
+<div class="calendar-page">
+  <section class="year-card">
+    <header class="year-header">
+      <button type="button" class="nav" aria-label="Año anterior" (click)="changeYear(-1)">‹</button>
+      <h2 data-testid="year">{{ year() }}</h2>
+      <button type="button" class="nav" aria-label="Año siguiente" (click)="changeYear(1)">›</button>
+    </header>
+
+    <div class="legend">
+      <span class="chip NATIONAL">Nacional ({{ counts().NATIONAL }})</span>
+      <span class="chip REGIONAL">Autonómico ({{ counts().REGIONAL }})</span>
+      <span class="chip LOCAL">Local ({{ counts().LOCAL }})</span>
+      <span class="chip team">Vacaciones del equipo ({{ peopleOnLeave() }} {{ peopleOnLeave() === 1 ? 'persona' : 'personas' }})</span>
+      @if (loading()) { <span class="loading">Cargando…</span> }
+    </div>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <app-year-calendar
+      [year]="year()"
+      [holidays]="holidays()"
+      [marks]="leaveMarks()"
+      [selectedDate]="newDate()"
+      (dayClick)="selectDay($event)"
+    />
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <app-municipality-picker [selected]="municipality()" (picked)="onPicked($event)" />
+    </section>
+
+    <section class="card">
+      <h2>Festivos {{ year() }}</h2>
+      <ul class="holiday-list" data-testid="holiday-list">
+        @for (h of holidays(); track h.date + h.scope + h.name) {
+          <li>
+            <span class="dot" [class]="h.scope"></span>
+            <span class="info">
+              <span class="name">{{ h.name }}</span>
+              <span class="meta">{{ h.date | date: 'EEEE d MMMM' }} · {{ scopeLabels[h.scope] }}</span>
+            </span>
+            @if (h.scope === 'LOCAL') {
+              <button type="button" class="remove" aria-label="Borrar festivo local" title="Borrar" (click)="deleteLocal(h)">×</button>
+            }
+          </li>
+        } @empty {
+          <li class="empty">Sin festivos.</li>
+        }
+      </ul>
+
+      @if (municipality(); as m) {
+        <form class="add-local" (submit)="$event.preventDefault(); addLocal()">
+          <h3>Añadir festivo local de {{ m.name }}</h3>
+          <p class="hint">Cada ayuntamiento fija sus festivos locales. Pulsa un día del calendario o elige la fecha.</p>
+          <input type="date" aria-label="Fecha" [min]="year() + '-01-01'" [max]="year() + '-12-31'"
+                 [value]="newDate()" (input)="newDate.set($any($event.target).value)" />
+          <input type="text" aria-label="Nombre del festivo" placeholder="Nombre (p. ej. San Isidro)" maxlength="255"
+                 [value]="newName()" (input)="newName.set($any($event.target).value)" />
+          <button type="submit">Añadir</button>
+          @if (formError(); as e) { <p class="error" role="alert">{{ e }}</p> }
+        </form>
+      }
+    </section>
+  </aside>
+</div>
