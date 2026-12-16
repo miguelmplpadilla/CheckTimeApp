@@ -9,11 +9,32 @@ Aplicación web de fichaje de horarios para empresas. Permite a cada empleado fi
 
 ---
 
+## Capturas
+
+**Fichaje**: reloj con el tiempo trabajado hoy, historial de entradas, pausas y salidas, y panel de notificaciones.
+
+![Página de fichaje](docs/screenshots/fichaje.png)
+
+**Calendario**: festivos del año por ámbito (nacional, autonómico y local), vacaciones del equipo, ubicación de la empresa y alta de festivos locales.
+
+![Página de calendario](docs/screenshots/calendario.png)
+
+**Vacaciones**: solicitud de días libres, lista de mis solicitudes y calendario con los días pedidos.
+
+![Página de vacaciones](docs/screenshots/vacaciones.png)
+
+**Equipo**: mi perfil y la lista de compañeros.
+
+![Página de equipo](docs/screenshots/equipo.png)
+
+---
+
 ## Índice
 
-1. [Arrancar en local](#arrancar-en-local)
-2. [Arquitectura](#arquitectura)
-3. [Backend](#backend)
+1. [Capturas](#capturas)
+2. [Arrancar en local](#arrancar-en-local)
+3. [Arquitectura](#arquitectura)
+4. [Backend](#backend)
    - [Estructura](#estructura-del-backend)
    - [Configuración](#configuración)
    - [Módulo `clock` — Fichaje](#módulo-clock--fichaje)
@@ -24,14 +45,14 @@ Aplicación web de fichaje de horarios para empresas. Permite a cada empleado fi
    - [Módulo `notification` — Eventos y avisos](#módulo-notification--eventos-y-avisos)
    - [Gestión de errores](#gestión-de-errores)
    - [Datos de ejemplo](#datos-de-ejemplo)
-4. [Frontend](#frontend)
+5. [Frontend](#frontend)
    - [Estructura](#estructura-del-frontend)
    - [Páginas](#páginas)
    - [Componentes compartidos](#componentes-compartidos)
    - [Servicios HTTP](#servicios-http)
-5. [Referencia de la API](#referencia-de-la-api)
-6. [Tests](#tests)
-7. [Limitaciones actuales](#limitaciones-actuales)
+6. [Referencia de la API](#referencia-de-la-api)
+7. [Tests](#tests)
+8. [Limitaciones actuales](#limitaciones-actuales)
 
 ---
 
