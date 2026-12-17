@@ -12,4 +12,15 @@
       }
     </ul>
   </nav>
+  <div class="account">
+    @if (user(); as u) {
+      <span class="email" data-testid="user-email" [title]="u.email">{{ u.email }}</span>
+    }
+    <button type="button" class="logout" data-testid="logout" (click)="logout()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 17l1.4-1.4-2.6-2.6H20v-2H8.8l2.6-2.6L10 7l-5 5 5 5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4V5z" />
+      </svg>
+      <span>Cerrar sesión</span>
+    </button>
+  </div>
 </aside>

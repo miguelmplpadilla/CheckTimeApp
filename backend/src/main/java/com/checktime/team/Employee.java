@@ -1,52 +1,34 @@
 package com.checktime.team;
 
-import jakarta.persistence.*;
-
-/** Empleado de la empresa. */
-@Entity
-@Table(name = "employee")
+/**
+ * Empleado de la empresa. Los que pueden iniciar sesion tienen como id su uid de Firebase Authentication;
+ * los compañeros de ejemplo tienen un id fijo que empieza por {@code demo-}.
+ */
 public class Employee {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(nullable = false, length = 100)
-    private String firstName = "";
-
-    @Column(nullable = false, length = 100)
-    private String lastName = "";
-
-    @Column(nullable = false, length = 100)
-    private String jobTitle = "";
-
-    /**
-     * Marca al empleado que usa la aplicacion. Provisional: cuando haya inicio de sesion,
-     * el usuario actual saldra de la sesion.
-     */
-    @Column(name = "is_current_user", nullable = false)
-    private boolean currentUser;
-
-    @Lob
-    @Basic(fetch = FetchType.LAZY)
-    @Column(length = EmployeeService.MAX_PHOTO_BYTES)
-    private byte[] photo;
-
-    @Column(length = 50)
+    private final String id;
+    private String email;
+    private String firstName;
+    private String lastName;
+    private String jobTitle;
+    /** Tipo de la foto (la imagen se guarda aparte, en {@code employeePhotos}), o null si no tiene. */
     private String photoContentType;
-
     /** Cambia con cada foto nueva, para que el navegador no muestre una antigua de su cache. */
-    @Column(nullable = false)
     private int photoVersion;
 
-    protected Employee() {
+    public Employee(String id, String email, String firstName, String lastName, String jobTitle) {
+        this(id, email, firstName, lastName, jobTitle, null, 0);
     }
 
-    public Employee(String firstName, String lastName, String jobTitle, boolean currentUser) {
+    Employee(String id, String email, String firstName, String lastName, String jobTitle,
+             String photoContentType, int photoVersion) {
+        this.id = id;
+        this.email = email;
         this.firstName = firstName;
         this.lastName = lastName;
         this.jobTitle = jobTitle;
-        this.currentUser = currentUser;
+        this.photoContentType = photoContentType;
+        this.photoVersion = photoVersion;
     }
 
     public void updateProfile(String firstName, String lastName, String jobTitle) {
@@ -55,15 +37,12 @@ public class Employee {
         this.jobTitle = jobTitle;
     }
 
-    public void setPhoto(byte[] photo, String contentType) {
-        this.photo = photo;
-        this.photoContentType = contentType;
-        this.photoVersion++;
+    void updateEmail(String email) {
+        this.email = email;
     }
 
-    public void removePhoto() {
-        this.photo = null;
-        this.photoContentType = null;
+    void photoChanged(String contentType) {
+        this.photoContentType = contentType;
         this.photoVersion++;
     }
 
@@ -71,12 +50,15 @@ public class Employee {
         return photoContentType != null;
     }
 
-    public Long getId() { return id; }
+    public String fullName() {
+        return (firstName + " " + lastName).strip();
+    }
+
+    public String getId() { return id; }
+    public String getEmail() { return email; }
     public String getFirstName() { return firstName; }
     public String getLastName() { return lastName; }
     public String getJobTitle() { return jobTitle; }
-    public boolean isCurrentUser() { return currentUser; }
-    public byte[] getPhoto() { return photo; }
     public String getPhotoContentType() { return photoContentType; }
     public int getPhotoVersion() { return photoVersion; }
 }

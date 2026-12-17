@@ -1,7 +1,7 @@
 package com.checktime.clock;
 
+import com.checktime.auth.CurrentUser;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -13,23 +13,25 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+/** Fichajes del usuario que ha iniciado sesion. */
 @Service
-@Transactional
 public class ClockService {
 
     private final WorkSessionRepository repository;
+    private final CurrentUser user;
     private final Clock clock;
 
-    public ClockService(WorkSessionRepository repository, Clock clock) {
+    public ClockService(WorkSessionRepository repository, CurrentUser user, Clock clock) {
         this.repository = repository;
+        this.user = user;
         this.clock = clock;
     }
 
-    @Transactional(readOnly = true)
     public ClockStatus status() {
         Instant now = clock.instant();
-        List<WorkSession> today = repository.findByStartedAtGreaterThanEqualOrderByStartedAtAsc(startOfToday());
-        Optional<WorkSession> open = repository.findFirstByEndedAtIsNull();
+        String uid = user.uid();
+        List<WorkSession> today = repository.findStartedSince(uid, startOfToday());
+        Optional<WorkSession> open = repository.findOpen(uid);
 
         Duration worked = today.stream().map(s -> s.workedTime(now)).reduce(Duration.ZERO, Duration::plus);
         // Una sesion abierta que empezo ayer (turno que cruza la medianoche) tambien cuenta.
@@ -51,13 +53,12 @@ public class ClockService {
      * Historial de fichajes (entradas, pausas y salidas), del mas reciente al mas antiguo.
      * Cada evento incluye cuanto duro el estado que inicia: trabajando, en pausa o desconectado.
      */
-    @Transactional(readOnly = true)
     public List<ClockEvent> history() {
         Instant now = clock.instant();
         record Point(ClockEvent.Type type, Instant at) {}
 
         List<Point> points = new ArrayList<>();
-        for (WorkSession s : repository.findTop50ByOrderByStartedAtDesc()) {
+        for (WorkSession s : repository.findLatest(user.uid(), 50)) {
             points.add(new Point(ClockEvent.Type.CLOCK_IN, s.getStartedAt()));
             for (PauseInterval p : s.getPauses()) {
                 points.add(new Point(ClockEvent.Type.PAUSE_START, p.getStartedAt()));
@@ -92,32 +93,29 @@ public class ClockService {
 
     /** Fichar (play). */
     public ClockStatus start() {
-        if (repository.findFirstByEndedAtIsNull().isPresent()) {
+        if (!repository.startIfNoneOpen(user.uid(), clock.instant())) {
             throw new ClockStateException("Ya hay un fichaje en curso");
         }
-        repository.save(new WorkSession(clock.instant()));
         return status();
     }
 
     public ClockStatus pause() {
-        openSession().pause(clock.instant());
+        Instant now = clock.instant();
+        repository.updateOpen(user.uid(), s -> s.pause(now));
         return status();
     }
 
     public ClockStatus resume() {
-        openSession().resume(clock.instant());
+        Instant now = clock.instant();
+        repository.updateOpen(user.uid(), s -> s.resume(now));
         return status();
     }
 
     /** Desfichar (stop). Cierra tambien la pausa si la hubiera. */
     public ClockStatus stop() {
-        openSession().stop(clock.instant());
+        Instant now = clock.instant();
+        repository.updateOpen(user.uid(), s -> s.stop(now));
         return status();
-    }
-
-    private WorkSession openSession() {
-        return repository.findFirstByEndedAtIsNull()
-                .orElseThrow(() -> new ClockStateException("No hay ningun fichaje en curso"));
     }
 
     private Instant startOfToday() {

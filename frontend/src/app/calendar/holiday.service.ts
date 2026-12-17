@@ -20,7 +20,7 @@ export interface Holiday {
   name: string;
   scope: HolidayScope;
   /** Solo en festivos locales. */
-  id: number | null;
+  id: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -52,7 +52,7 @@ export class HolidayService {
     return this.http.post<Holiday>('/api/holidays/local', { municipalityCode, date, name });
   }
 
-  deleteLocalHoliday(id: number): Observable<void> {
-    return this.http.delete<void>(`/api/holidays/local/${id}`);
+  deleteLocalHoliday(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/holidays/local/${encodeURIComponent(id)}`);
   }
 }

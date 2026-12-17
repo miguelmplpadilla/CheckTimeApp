@@ -7,6 +7,6 @@ import java.time.LocalDate;
  *
  * @param mine si es del usuario actual
  */
-public record TeamLeaveView(Long id, LeaveType type, LocalDate startDate, LocalDate endDate, LeaveStatus status,
-                            Long employeeId, String employeeName, boolean mine) {
+public record TeamLeaveView(String id, LeaveType type, LocalDate startDate, LocalDate endDate, LeaveStatus status,
+                            String employeeId, String employeeName, boolean mine) {
 }

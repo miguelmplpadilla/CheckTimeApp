@@ -2,20 +2,15 @@ package com.checktime.company;
 
 import com.checktime.holiday.Municipality;
 import com.checktime.holiday.MunicipalityCatalog;
+import com.checktime.support.FirestoreTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest
-@Transactional
-class CompanyServiceTest {
+class CompanyServiceTest extends FirestoreTest {
 
-    @Autowired
-    CompanySettingsRepository settings;
     @Autowired
     MunicipalityCatalog catalog;
     @Autowired

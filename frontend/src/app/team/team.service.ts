@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 export interface Employee {
-  id: number;
+  id: string;
   firstName: string;
   lastName: string;
   jobTitle: string;
@@ -17,7 +17,8 @@ export interface ProfileUpdate {
   jobTitle: string;
 }
 
-export const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+/** Lo que admite el backend: la foto se guarda en un documento de Firestore (maximo 1 MiB). */
+export const MAX_PHOTO_BYTES = 1_000_000;
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 @Injectable({ providedIn: 'root' })

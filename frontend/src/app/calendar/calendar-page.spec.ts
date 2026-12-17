@@ -22,7 +22,7 @@ describe('CalendarPage', () => {
   const holidays = (y: number): Holiday[] => [
     { date: `${y}-01-01`, name: 'Año Nuevo', scope: 'NATIONAL', id: null },
     { date: `${y}-05-02`, name: 'Fiesta de la Comunidad de Madrid', scope: 'REGIONAL', id: null },
-    { date: `${y}-05-15`, name: 'San Isidro', scope: 'LOCAL', id: 7 },
+    { date: `${y}-05-15`, name: 'San Isidro', scope: 'LOCAL', id: '7' },
   ];
 
   /** Cada carga del año pide tambien las vacaciones del equipo. */
@@ -148,7 +148,7 @@ describe('CalendarPage', () => {
 
     const post = http.expectOne('/api/holidays/local');
     expect(post.request.body).toEqual({ municipalityCode: '28079', date: `${year}-06-10`, name: 'Fiesta patronal' });
-    post.flush({ date: `${year}-06-10`, name: 'Fiesta patronal', scope: 'LOCAL', id: 8 });
+    post.flush({ date: `${year}-06-10`, name: 'Fiesta patronal', scope: 'LOCAL', id: '8' });
     flushTeam(year);
     http.expectOne(`/api/holidays?year=${year}&municipality=28079`).flush(holidays(year));
     await fixture.whenStable();
@@ -164,10 +164,10 @@ describe('CalendarPage', () => {
     const mon = firstMondayOfJune(year);
     const iso = (d: number) => `${year}-06-${String(d).padStart(2, '0')}`;
     await init(MADRID, [
-      { id: 1, type: 'VACATION', startDate: iso(mon), endDate: iso(mon + 6), status: 'APPROVED',
-        employeeId: 2, employeeName: 'Lucía Ferrer', mine: false },
-      { id: 2, type: 'PERSONAL', startDate: iso(mon + 1), endDate: iso(mon + 1), status: 'PENDING',
-        employeeId: 1, employeeName: 'Miguel Pérez', mine: true },
+      { id: '1', type: 'VACATION', startDate: iso(mon), endDate: iso(mon + 6), status: 'APPROVED',
+        employeeId: '2', employeeName: 'Lucía Ferrer', mine: false },
+      { id: '2', type: 'PERSONAL', startDate: iso(mon + 1), endDate: iso(mon + 1), status: 'PENDING',
+        employeeId: '1', employeeName: 'Miguel Pérez', mine: true },
     ]);
 
     // Lunes: solo Lucia. Martes: Lucia y yo. Sabado: no se marca (fin de semana)

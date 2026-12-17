@@ -1,10 +1,9 @@
 package com.checktime.clock;
 
+import com.checktime.support.FirestoreTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
 import java.util.List;
@@ -13,9 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
-@SpringBootTest
-@Transactional
-class ClockServiceTest {
+class ClockServiceTest extends FirestoreTest {
 
     @Autowired
     WorkSessionRepository repository;
@@ -26,7 +23,7 @@ class ClockServiceTest {
     @BeforeEach
     void setUp() {
         clock = new MutableClock(Instant.parse("2026-12-11T08:00:00Z"), ZoneOffset.UTC);
-        service = new ClockService(repository, clock);
+        service = new ClockService(repository, user, clock);
     }
 
     @Test
@@ -149,6 +146,22 @@ class ClockServiceTest {
         ClockEvent lastOut = service.history().get(0);
         assertThat(lastOut.type()).isEqualTo(ClockEvent.Type.CLOCK_OUT);
         assertThat(lastOut.durationMillis()).isNull();
+    }
+
+    @Test
+    void eachUserOnlySeesTheirOwnClock() {
+        service.start();
+        clock.advance(Duration.ofHours(1));
+
+        String first = user.uid();
+        user.signInAs("otro-empleado", "otro@checktime.test");
+        assertThat(service.status().state()).isEqualTo(ClockState.IDLE);
+        assertThat(service.history()).isEmpty();
+        service.start(); // puede fichar aunque el otro este trabajando
+
+        user.signInAs(first, "empleado@checktime.test");
+        assertThat(service.status().workedMillis()).isEqualTo(Duration.ofHours(1).toMillis());
+        assertThat(service.history()).hasSize(1);
     }
 
     static class MutableClock extends Clock {

@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 export type NotificationType = 'EVENT' | 'NOTICE';
 
 export interface NotificationItem {
-  id: number;
+  id: string;
   type: NotificationType;
   title: string;
   message: string | null;

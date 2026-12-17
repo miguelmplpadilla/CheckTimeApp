@@ -21,7 +21,7 @@ export const LEAVE_STATUS_LABELS: Record<LeaveStatus, string> = {
 };
 
 export interface LeaveRequest {
-  id: number;
+  id: string;
   type: LeaveType;
   /** YYYY-MM-DD */
   startDate: string;
@@ -37,12 +37,12 @@ export interface LeaveRequest {
 
 /** Dias libres de alguien del equipo (para el calendario). */
 export interface TeamLeave {
-  id: number;
+  id: string;
   type: LeaveType;
   startDate: string;
   endDate: string;
   status: LeaveStatus;
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   /** Si es del usuario actual. */
   mine: boolean;

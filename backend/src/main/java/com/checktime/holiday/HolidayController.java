@@ -47,7 +47,7 @@ public class HolidayController {
 
     @DeleteMapping("/holidays/local/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteLocal(@PathVariable("id") long id) {
+    public void deleteLocal(@PathVariable("id") String id) {
         holidays.deleteLocal(id);
     }
 

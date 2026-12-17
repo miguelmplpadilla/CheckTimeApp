@@ -1,0 +1,28 @@
+<div class="login-page">
+  <form class="card" (submit)="submit($event)" novalidate data-testid="login-form">
+    <div class="brand">CheckTime</div>
+    <h1>Iniciar sesión</h1>
+
+    <label>
+      <span>Correo electrónico</span>
+      <input type="email" name="email" autocomplete="username" required autofocus
+             data-testid="login-email" [value]="email()" (input)="email.set($any($event.target).value)" />
+    </label>
+
+    <label>
+      <span>Contraseña</span>
+      <input type="password" name="password" autocomplete="current-password" required
+             data-testid="login-password" [value]="password()" (input)="password.set($any($event.target).value)" />
+    </label>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <button type="submit" class="primary" data-testid="login-submit" [disabled]="submitting()">
+      {{ submitting() ? 'Entrando…' : 'Entrar' }}
+    </button>
+
+    <p class="hint">¿No tienes cuenta? La crea la empresa: pídesela a tu responsable.</p>
+  </form>
+</div>

@@ -1,70 +1,48 @@
 package com.checktime.leave;
 
-import com.checktime.team.Employee;
-import jakarta.persistence.*;
-
 import java.time.Instant;
 import java.time.LocalDate;
 
 /** Solicitud de dias libres. */
-@Entity
-@Table(name = "leave_request")
 public class LeaveRequest {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    /** Quien pide los dias. Nullable solo por las solicitudes antiguas (se asignan al arrancar). */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "employee_id")
-    private Employee employee;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private LeaveType type;
-
-    @Column(nullable = false)
-    private LocalDate startDate;
-
-    @Column(nullable = false)
-    private LocalDate endDate;
-
+    /** Null hasta que se guarda. */
+    private String id;
+    /** Quien pide los dias. */
+    private final String employeeId;
+    private final LeaveType type;
+    private final LocalDate startDate;
+    private final LocalDate endDate;
     /** Dias laborables del periodo (sin fines de semana ni festivos), calculados al solicitarlo. */
-    @Column(nullable = false)
-    private int workingDays;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private LeaveStatus status = LeaveStatus.PENDING;
-
-    @Column(nullable = false)
-    private Instant createdAt;
-
+    private final int workingDays;
+    private LeaveStatus status;
+    private final Instant createdAt;
     /** Mensaje opcional del empleado para quien aprueba. */
-    @Column(length = 500)
-    private String message;
-
+    private final String message;
     /** Quien tiene que aprobarla (se guarda el nombre que habia al pedirla). */
-    private String approverName;
+    private final String approverName;
 
-    protected LeaveRequest() {
+    public LeaveRequest(String employeeId, LeaveType type, LocalDate startDate, LocalDate endDate, int workingDays,
+                        Instant createdAt, String message, String approverName) {
+        this(null, employeeId, type, startDate, endDate, workingDays, LeaveStatus.PENDING, createdAt, message, approverName);
     }
 
-    public LeaveRequest(Employee employee, LeaveType type, LocalDate startDate, LocalDate endDate, int workingDays,
-                        Instant createdAt, String message, String approverName) {
-        this.employee = employee;
+    LeaveRequest(String id, String employeeId, LeaveType type, LocalDate startDate, LocalDate endDate, int workingDays,
+                 LeaveStatus status, Instant createdAt, String message, String approverName) {
+        this.id = id;
+        this.employeeId = employeeId;
         this.type = type;
         this.startDate = startDate;
         this.endDate = endDate;
         this.workingDays = workingDays;
+        this.status = status;
         this.createdAt = createdAt;
         this.message = message;
         this.approverName = approverName;
     }
 
-    public void assignTo(Employee employee) {
-        this.employee = employee;
+    void assignId(String id) {
+        this.id = id;
     }
 
     public void approve() {
@@ -75,8 +53,13 @@ public class LeaveRequest {
         this.status = LeaveStatus.REJECTED;
     }
 
-    public Long getId() { return id; }
-    public Employee getEmployee() { return employee; }
+    /** Si el periodo toca el intervalo [from, to] (ambos incluidos). */
+    boolean touches(LocalDate from, LocalDate to) {
+        return !startDate.isAfter(to) && !endDate.isBefore(from);
+    }
+
+    public String getId() { return id; }
+    public String getEmployeeId() { return employeeId; }
     public LeaveType getType() { return type; }
     public LocalDate getStartDate() { return startDate; }
     public LocalDate getEndDate() { return endDate; }

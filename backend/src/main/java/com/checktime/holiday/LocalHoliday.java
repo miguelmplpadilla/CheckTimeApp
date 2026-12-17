@@ -1,38 +1,14 @@
 package com.checktime.holiday;
 
-import jakarta.persistence.*;
-
 import java.time.LocalDate;
 
-/** Festivo local de un municipio (cada ayuntamiento fija los suyos). */
-@Entity
-@Table(name = "local_holiday", uniqueConstraints = @UniqueConstraint(columnNames = {"municipalityCode", "date"}))
-public class LocalHoliday {
+/**
+ * Festivo local de un municipio (cada ayuntamiento fija los suyos). Solo puede haber uno por municipio y dia,
+ * asi que el id es {@code <municipio>_<fecha>}.
+ */
+public record LocalHoliday(String municipalityCode, LocalDate date, String name) {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(nullable = false, length = 5)
-    private String municipalityCode;
-
-    @Column(nullable = false)
-    private LocalDate date;
-
-    @Column(nullable = false)
-    private String name;
-
-    protected LocalHoliday() {
+    public String id() {
+        return municipalityCode + "_" + date;
     }
-
-    public LocalHoliday(String municipalityCode, LocalDate date, String name) {
-        this.municipalityCode = municipalityCode;
-        this.date = date;
-        this.name = name;
-    }
-
-    public Long getId() { return id; }
-    public String getMunicipalityCode() { return municipalityCode; }
-    public LocalDate getDate() { return date; }
-    public String getName() { return name; }
 }

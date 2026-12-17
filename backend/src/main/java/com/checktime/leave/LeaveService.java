@@ -8,18 +8,18 @@ import com.checktime.team.Employee;
 import com.checktime.team.EmployeeService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
-@Transactional
 public class LeaveService {
 
     /** Limite para evitar peticiones absurdas. */
@@ -50,7 +50,6 @@ public class LeaveService {
     }
 
     /** Cuenta los dias laborables entre dos fechas (ambas incluidas) segun los festivos de la empresa. */
-    @Transactional(readOnly = true)
     public WorkingDays count(LocalDate start, LocalDate end) {
         validateRange(start, end);
         Set<LocalDate> holidayDates = holidayDates(start.getYear(), end.getYear());
@@ -74,40 +73,38 @@ public class LeaveService {
             throw new IllegalArgumentException("El periodo no incluye ningún día laborable");
         }
         Employee me = employees.currentEmployee();
-        if (!repository.findOverlapping(me, start, end).isEmpty()) {
+        if (!repository.findOverlapping(me.getId(), start, end).isEmpty()) {
             throw new IllegalArgumentException("Ya tienes una solicitud que coincide con esas fechas");
         }
         LeaveRequest saved = repository.save(
-                new LeaveRequest(me, type, start, end, days.workingDays(), clock.instant(), cleanMessage, approverName));
+                new LeaveRequest(me.getId(), type, start, end, days.workingDays(), clock.instant(), cleanMessage, approverName));
         return LeaveRequestView.of(saved);
     }
 
     /** Mis solicitudes del año. */
     public List<LeaveRequestView> forYear(int year) {
-        return repository.findTouching(employees.currentEmployee(), LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31))
+        return repository.findTouching(employees.currentEmployee().getId(), LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31))
                 .stream().map(LeaveRequestView::of).toList();
     }
 
     /** Dias libres (pendientes o aprobados) de todo el equipo, incluido yo, que tocan el año. */
     public List<TeamLeaveView> teamForYear(int year) {
-        Long myId = employees.currentEmployee().getId();
+        String myId = employees.currentEmployee().getId();
+        Map<String, Employee> team = employees.allById();
+        record Row(LeaveRequest request, String name) {}
         return repository.findTeamTouching(LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31)).stream()
                 .map(r -> {
-                    Employee e = r.getEmployee();
-                    String name = (e.getFirstName() + " " + e.getLastName()).strip();
+                    Employee e = team.get(r.getEmployeeId());
+                    return new Row(r, e == null ? "" : e.fullName());
+                })
+                .sorted(Comparator.comparing((Row row) -> row.request().getStartDate())
+                        .thenComparing(Row::name, String.CASE_INSENSITIVE_ORDER))
+                .map(row -> {
+                    LeaveRequest r = row.request();
                     return new TeamLeaveView(r.getId(), r.getType(), r.getStartDate(), r.getEndDate(), r.getStatus(),
-                            e.getId(), name, e.getId().equals(myId));
+                            r.getEmployeeId(), row.name(), r.getEmployeeId().equals(myId));
                 })
                 .toList();
-    }
-
-    /** Las solicitudes creadas antes de que existieran empleados son del usuario actual. */
-    public int assignOrphanRequestsToCurrentUser() {
-        List<LeaveRequest> orphans = repository.findByEmployeeIsNull();
-        if (orphans.isEmpty()) return 0;
-        Employee me = employees.currentEmployee();
-        orphans.forEach(r -> r.assignTo(me));
-        return orphans.size();
     }
 
     private Set<LocalDate> holidayDates(int fromYear, int toYear) {

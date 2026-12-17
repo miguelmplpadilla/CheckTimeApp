@@ -1,0 +1,8 @@
+# Datos de los emuladores de Firebase y sus logs
+.firebase-data/
+.firebase/
+*-debug.log
+
+# Credenciales de Firebase: nunca al repositorio
+*-firebase-adminsdk-*.json
+service-account*.json

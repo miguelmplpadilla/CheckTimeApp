@@ -5,11 +5,10 @@ import com.checktime.holiday.*;
 import com.checktime.team.Employee;
 import com.checktime.team.EmployeeRepository;
 import com.checktime.team.EmployeeService;
+import com.checktime.support.FirestoreTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
 import java.util.List;
@@ -17,9 +16,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest
-@Transactional
-class LeaveServiceTest {
+class LeaveServiceTest extends FirestoreTest {
 
     @Autowired LeaveRequestRepository repository;
     @Autowired LocalHolidayRepository localHolidays;
@@ -109,13 +106,15 @@ class LeaveServiceTest {
     @Test
     void teamCalendarShowsEveryonesLeavesButMyListOnlyMine() {
         employees.updateMe("Miguel", "Pérez", "Dev");
-        Employee lucia = employeeRepository.save(new Employee("Lucía", "Ferrer", "Responsable", false));
-        LeaveRequest hers = repository.save(new LeaveRequest(lucia, LeaveType.VACATION,
-                LocalDate.of(2026, 8, 3), LocalDate.of(2026, 8, 14), 10, Instant.now(), null, null));
+        Employee lucia = employeeRepository.save(new Employee("lucia", null, "Lucía", "Ferrer", "Responsable"));
+        LeaveRequest hers = new LeaveRequest(lucia.getId(), LeaveType.VACATION,
+                LocalDate.of(2026, 8, 3), LocalDate.of(2026, 8, 14), 10, Instant.now(), null, null);
         hers.approve();
-        LeaveRequest rejected = repository.save(new LeaveRequest(lucia, LeaveType.PERSONAL,
-                LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 1), 1, Instant.now(), null, null));
+        repository.save(hers);
+        LeaveRequest rejected = new LeaveRequest(lucia.getId(), LeaveType.PERSONAL,
+                LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 1), 1, Instant.now(), null, null);
         rejected.reject();
+        repository.save(rejected);
         // Mis vacaciones pueden coincidir con las de un compañero
         LeaveRequestView mine = service.request(LeaveType.VACATION, LocalDate.of(2026, 8, 10), LocalDate.of(2026, 8, 14), null);
 
@@ -129,12 +128,20 @@ class LeaveServiceTest {
     }
 
     @Test
-    void orphanRequestsAreAssignedToTheCurrentUser() {
-        LeaveRequest old = repository.save(new LeaveRequest(null, LeaveType.VACATION,
-                LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 21), 5, Instant.now(), null, null));
-        assertThat(service.assignOrphanRequestsToCurrentUser()).isEqualTo(1);
-        assertThat(old.getEmployee().getId()).isEqualTo(employees.currentEmployee().getId());
-        assertThat(service.forYear(2026)).extracting(LeaveRequestView::id).contains(old.getId());
+    void requestsSpanningTwoYearsAppearInBoth() {
+        LeaveRequestView r = service.request(LeaveType.VACATION, LocalDate.of(2026, 12, 28), LocalDate.of(2027, 1, 8), null);
+        assertThat(service.forYear(2026)).extracting(LeaveRequestView::id).containsExactly(r.id());
+        assertThat(service.forYear(2027)).extracting(LeaveRequestView::id).containsExactly(r.id());
+        assertThat(service.teamForYear(2027)).extracting(TeamLeaveView::id).containsExactly(r.id());
+    }
+
+    @Test
+    void otherUsersRequestsDoNotBlockMine() {
+        service.request(LeaveType.VACATION, LocalDate.of(2026, 8, 3), LocalDate.of(2026, 8, 14), null);
+        user.signInAs("otro-empleado", "otro@checktime.test");
+        assertThat(service.forYear(2026)).isEmpty();
+        assertThat(service.request(LeaveType.VACATION, LocalDate.of(2026, 8, 3), LocalDate.of(2026, 8, 14), null)
+                .status()).isEqualTo(LeaveStatus.PENDING);
     }
 
     @Test

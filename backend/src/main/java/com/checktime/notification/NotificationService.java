@@ -1,13 +1,11 @@
 package com.checktime.notification;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
 
 @Service
-@Transactional(readOnly = true)
 public class NotificationService {
 
     private final NotificationRepository repository;
@@ -21,9 +19,9 @@ public class NotificationService {
     public NotificationsView current() {
         Instant now = clock.instant();
         return new NotificationsView(
-                repository.findTop20ByTypeAndDateGreaterThanEqualOrderByDateAsc(NotificationType.EVENT, now)
+                repository.findUpcoming(NotificationType.EVENT, now, 20)
                         .stream().map(NotificationItem::of).toList(),
-                repository.findTop20ByTypeAndDateLessThanEqualOrderByDateDesc(NotificationType.NOTICE, now)
+                repository.findLatest(NotificationType.NOTICE, now, 20)
                         .stream().map(NotificationItem::of).toList());
     }
 }

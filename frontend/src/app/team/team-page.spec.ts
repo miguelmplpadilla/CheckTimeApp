@@ -4,10 +4,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TeamPage } from './team-page';
 import { Employee } from './team.service';
 
-const ME: Employee = { id: 1, firstName: 'Miguel', lastName: 'Pérez López', jobTitle: 'Desarrollador', photoUrl: null };
+const ME: Employee = { id: '1', firstName: 'Miguel', lastName: 'Pérez López', jobTitle: 'Desarrollador', photoUrl: null };
 const COLLEAGUES: Employee[] = [
-  { id: 2, firstName: 'Lucía', lastName: 'Ferrer', jobTitle: 'Responsable de equipo', photoUrl: '/api/employees/2/photo?v=1' },
-  { id: 3, firstName: 'Pablo', lastName: 'Ortega', jobTitle: '', photoUrl: null },
+  { id: '2', firstName: 'Lucía', lastName: 'Ferrer', jobTitle: 'Responsable de equipo', photoUrl: '/api/employees/2/photo?v=1' },
+  { id: '3', firstName: 'Pablo', lastName: 'Ortega', jobTitle: '', photoUrl: null },
 ];
 
 describe('TeamPage', () => {
@@ -102,7 +102,7 @@ describe('TeamPage', () => {
     expect(q('[data-testid="profile-view"] img')!.getAttribute('src')).toBe('/api/employees/1/photo?v=1');
   });
 
-  it('rechaza ficheros que no son imagen o pesan mas de 2 MB', async () => {
+  it('rechaza ficheros que no son imagen o pesan mas de 1 MB', async () => {
     await init();
     q<HTMLButtonElement>('[data-testid="edit-profile"]')!.click();
     await fixture.whenStable();
@@ -113,11 +113,11 @@ describe('TeamPage', () => {
     await fixture.whenStable();
     expect(q('[role="alert"]')!.textContent).toContain('JPG, PNG, WebP o GIF');
 
-    const big = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'grande.png', { type: 'image/png' });
+    const big = new File([new Uint8Array(1_000_001)], 'grande.png', { type: 'image/png' });
     Object.defineProperty(input, 'files', { value: [big], configurable: true });
     input.dispatchEvent(new Event('change'));
     await fixture.whenStable();
-    expect(q('[role="alert"]')!.textContent).toContain('2 MB');
+    expect(q('[role="alert"]')!.textContent).toContain('1 MB');
   });
 
   it('quita la foto actual', async () => {
@@ -150,7 +150,7 @@ describe('TeamPage', () => {
   });
 
   it('con el perfil vacio tampoco se abre solo; con el lapiz exige nombre y apellidos', async () => {
-    await init({ id: 1, firstName: '', lastName: '', jobTitle: '', photoUrl: null }, []);
+    await init({ id: '1', firstName: '', lastName: '', jobTitle: '', photoUrl: null }, []);
     expect(q('[data-testid="profile-form"]')).toBeNull();
     expect(q('[data-testid="my-name"]')!.textContent).toBe('Sin nombre');
     expect(q('[data-testid="profile-view"]')!.textContent).toContain('Pulsa el lápiz');

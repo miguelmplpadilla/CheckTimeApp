@@ -1,42 +1,35 @@
 package com.checktime.notification;
 
-import jakarta.persistence.*;
-
 import java.time.Instant;
 
-@Entity
-@Table(name = "notification")
+/** Evento o aviso para toda la empresa. */
 public class Notification {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private NotificationType type;
-
-    @Column(nullable = false)
-    private String title;
-
-    @Column(length = 1000)
-    private String message;
-
+    /** Null hasta que se guarda. */
+    private String id;
+    private final NotificationType type;
+    private final String title;
+    private final String message;
     /** Para eventos: cuando ocurre. Para avisos: cuando se publico. */
-    @Column(nullable = false)
-    private Instant date;
-
-    protected Notification() {
-    }
+    private final Instant date;
 
     public Notification(NotificationType type, String title, String message, Instant date) {
+        this(null, type, title, message, date);
+    }
+
+    Notification(String id, NotificationType type, String title, String message, Instant date) {
+        this.id = id;
         this.type = type;
         this.title = title;
         this.message = message;
         this.date = date;
     }
 
-    public Long getId() { return id; }
+    void assignId(String id) {
+        this.id = id;
+    }
+
+    public String getId() { return id; }
     public NotificationType getType() { return type; }
     public String getTitle() { return title; }
     public String getMessage() { return message; }

@@ -27,10 +27,10 @@ describe('Notifications', () => {
   it('muestra el titulo, los proximos eventos y los avisos', async () => {
     const el = await render({
       upcomingEvents: [
-        { id: 1, type: 'EVENT', title: 'Reunión de equipo', message: 'Sala 2', date: '2026-12-11T12:00:00Z' },
+        { id: '1', type: 'EVENT', title: 'Reunión de equipo', message: 'Sala 2', date: '2026-12-11T12:00:00Z' },
       ],
       notices: [
-        { id: 2, type: 'NOTICE', title: 'Recuerda fichar', message: null, date: '2026-12-11T08:00:00Z' },
+        { id: '2', type: 'NOTICE', title: 'Recuerda fichar', message: null, date: '2026-12-11T08:00:00Z' },
       ],
     });
     expect(el.querySelector('h2')?.textContent).toBe('Notificaciones');

@@ -1,10 +1,9 @@
 package com.checktime.holiday;
 
+import com.checktime.support.FirestoreTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -12,9 +11,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest
-@Transactional
-class HolidayServiceTest {
+class HolidayServiceTest extends FirestoreTest {
 
     @Autowired
     LocalHolidayRepository localRepository;

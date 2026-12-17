@@ -79,7 +79,7 @@ export class TeamPage implements OnInit {
       return;
     }
     if (file.size > MAX_PHOTO_BYTES) {
-      this.formError.set('La imagen no puede superar 2 MB');
+      this.formError.set('La imagen no puede superar 1 MB');
       return;
     }
     this.formError.set(null);

@@ -1,7 +1,5 @@
 package com.checktime.clock;
 
-import jakarta.persistence.*;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -11,28 +9,19 @@ import java.util.Optional;
 /**
  * Un tramo de trabajo: desde que se ficha (play) hasta que se desficha (stop), con sus pausas.
  */
-@Entity
-@Table(name = "work_session")
 public class WorkSession {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(nullable = false)
-    private Instant startedAt;
-
+    private final String id;
+    private final Instant startedAt;
     private Instant endedAt;
+    /** Ordenadas por inicio. */
+    private final List<PauseInterval> pauses;
 
-    @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @OrderBy("startedAt ASC")
-    private List<PauseInterval> pauses = new ArrayList<>();
-
-    protected WorkSession() {
-    }
-
-    public WorkSession(Instant startedAt) {
+    WorkSession(String id, Instant startedAt, Instant endedAt, List<PauseInterval> pauses) {
+        this.id = id;
         this.startedAt = startedAt;
+        this.endedAt = endedAt;
+        this.pauses = new ArrayList<>(pauses);
     }
 
     public boolean isOpen() {
@@ -50,7 +39,7 @@ public class WorkSession {
     public void pause(Instant now) {
         if (!isOpen()) throw new ClockStateException("La sesion ya esta cerrada");
         if (isPaused()) throw new ClockStateException("Ya estas en pausa");
-        pauses.add(new PauseInterval(this, now));
+        pauses.add(new PauseInterval(now, null));
     }
 
     public void resume(Instant now) {
@@ -75,8 +64,8 @@ public class WorkSession {
         return Duration.between(startedAt, end).minus(pausedTime(now));
     }
 
-    public Long getId() { return id; }
+    public String getId() { return id; }
     public Instant getStartedAt() { return startedAt; }
     public Instant getEndedAt() { return endedAt; }
-    public List<PauseInterval> getPauses() { return pauses; }
+    public List<PauseInterval> getPauses() { return List.copyOf(pauses); }
 }

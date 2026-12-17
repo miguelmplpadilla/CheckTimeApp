@@ -19,7 +19,7 @@ describe('VacationsPage', () => {
   const q = <T extends HTMLElement = HTMLElement>(sel: string) => el().querySelector<T>(sel);
 
   const pending: LeaveRequest = {
-    id: 1, type: 'VACATION', startDate: `${year}-08-03`, endDate: `${year}-08-07`,
+    id: '1', type: 'VACATION', startDate: `${year}-08-03`, endDate: `${year}-08-07`,
     workingDays: 5, status: 'PENDING', createdAt: `${year}-01-10T10:00:00Z`,
     message: null, approverName: 'Ana García',
   };
@@ -146,7 +146,7 @@ describe('VacationsPage', () => {
       type: 'VACATION', startDate: `${next}-03-16`, endDate: `${next}-03-27`, message: 'Viaje familiar',
     });
     const created: LeaveRequest = {
-      id: 2, type: 'VACATION', startDate: `${next}-03-16`, endDate: `${next}-03-27`,
+      id: '2', type: 'VACATION', startDate: `${next}-03-16`, endDate: `${next}-03-27`,
       workingDays: 9, status: 'PENDING', createdAt: '', message: 'Viaje familiar', approverName: 'Ana García',
     };
     post.flush(created);
@@ -184,7 +184,7 @@ describe('VacationsPage', () => {
     const post = http.expectOne('/api/leave-requests');
     expect(post.request.body.type).toBe('VACATION');
     expect(post.request.body.message).toBeNull();
-    post.flush({ ...pending, id: 3 });
+    post.flush({ ...pending, id: '3' });
     await fixture.whenStable();
     http.match(() => true).forEach((r) => r.flush([]));
   });
@@ -209,10 +209,10 @@ describe('VacationsPage', () => {
 
   it('los dias ya pedidos no se pueden volver a seleccionar', async () => {
     const existing: LeaveRequest = {
-      ...pending, id: 9, startDate: `${next}-04-13`, endDate: `${next}-04-17`, workingDays: 5,
+      ...pending, id: '9', startDate: `${next}-04-13`, endDate: `${next}-04-17`, workingDays: 5,
     };
     const rejected: LeaveRequest = {
-      ...pending, id: 10, startDate: `${next}-04-27`, endDate: `${next}-04-28`, workingDays: 2, status: 'REJECTED',
+      ...pending, id: '10', startDate: `${next}-04-27`, endDate: `${next}-04-28`, workingDays: 2, status: 'REJECTED',
     };
     const all = [existing, rejected];
     await init();

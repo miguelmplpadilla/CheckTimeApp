@@ -21,7 +21,7 @@ class DemoNotifications {
     @Bean
     ApplicationRunner seedNotifications(NotificationRepository repository, Clock clock) {
         return args -> {
-            if (repository.count() > 0) return;
+            if (!repository.isEmpty()) return;
             Instant now = clock.instant();
             repository.saveAll(List.of(
                     new Notification(NotificationType.EVENT, "Reunión de equipo",

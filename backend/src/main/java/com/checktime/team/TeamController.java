@@ -52,12 +52,12 @@ public class TeamController {
 
     /** La URL lleva la version de la foto, asi que se puede cachear mucho tiempo. */
     @GetMapping("/employees/{id}/photo")
-    public ResponseEntity<byte[]> photo(@PathVariable("id") long id) {
-        return service.withPhoto(id)
-                .map(e -> ResponseEntity.ok()
-                        .contentType(MediaType.parseMediaType(e.getPhotoContentType()))
+    public ResponseEntity<byte[]> photo(@PathVariable("id") String id) {
+        return service.photo(id)
+                .map(p -> ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(p.contentType()))
                         .cacheControl(CacheControl.maxAge(Duration.ofDays(365)))
-                        .body(e.getPhoto()))
+                        .body(p.bytes()))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 

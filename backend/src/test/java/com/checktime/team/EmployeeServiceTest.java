@@ -1,18 +1,13 @@
 package com.checktime.team;
 
+import com.checktime.support.FirestoreTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest
-@Transactional
-class EmployeeServiceTest {
+class EmployeeServiceTest extends FirestoreTest {
 
     @Autowired EmployeeRepository repository;
     @Autowired EmployeeService service;
@@ -20,9 +15,13 @@ class EmployeeServiceTest {
     @Test
     void createsAnEmptyProfileTheFirstTimeAndOnlyOnce() {
         EmployeeView me = service.me();
+        assertThat(me.id()).isEqualTo(user.uid());
         assertThat(me.firstName()).isEmpty();
         assertThat(me.photoUrl()).isNull();
         assertThat(service.me().id()).isEqualTo(me.id());
+        assertThat(repository.findAll()).hasSize(1);
+        assertThat(repository.findById(user.uid())).hasValueSatisfying(e ->
+                assertThat(e.getEmail()).isEqualTo("empleado@checktime.test"));
     }
 
     @Test
@@ -48,24 +47,25 @@ class EmployeeServiceTest {
         assertThat(first.photoUrl()).startsWith("/api/employees/" + first.id() + "/photo?v=");
         EmployeeView second = service.setMyPhoto(new byte[]{4, 5}, "image/jpeg");
         assertThat(second.photoUrl()).isNotEqualTo(first.photoUrl());
-        assertThat(service.withPhoto(first.id())).hasValueSatisfying(e ->
-                assertThat(e.getPhotoContentType()).isEqualTo("image/jpeg"));
+        assertThat(service.photo(first.id())).hasValueSatisfying(p -> {
+            assertThat(p.contentType()).isEqualTo("image/jpeg");
+            assertThat(p.bytes()).containsExactly(4, 5);
+        });
 
         assertThatThrownBy(() -> service.setMyPhoto(new byte[]{1}, "application/pdf"))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("JPG");
         assertThatThrownBy(() -> service.setMyPhoto(new byte[EmployeeService.MAX_PHOTO_BYTES + 1], "image/png"))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("2 MB");
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("1 MB");
 
         assertThat(service.removeMyPhoto().photoUrl()).isNull();
-        assertThat(service.withPhoto(first.id())).isEmpty();
+        assertThat(service.photo(first.id())).isEmpty();
     }
 
     @Test
     void colleaguesExcludeMeAndAreSortedByName() {
         service.me();
-        repository.saveAll(List.of(
-                new Employee("Pablo", "Ortega", "Frontend", false),
-                new Employee("Ana", "Ruiz", "Backend", false)));
+        repository.save(new Employee("pablo", null, "Pablo", "Ortega", "Frontend"));
+        repository.save(new Employee("ana", null, "Ana", "Ruiz", "Backend"));
         assertThat(service.colleagues()).extracting(EmployeeView::firstName).containsExactly("Ana", "Pablo");
     }
 }

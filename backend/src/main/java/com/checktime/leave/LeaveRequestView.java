@@ -3,7 +3,7 @@ package com.checktime.leave;
 import java.time.Instant;
 import java.time.LocalDate;
 
-public record LeaveRequestView(Long id, LeaveType type, LocalDate startDate, LocalDate endDate,
+public record LeaveRequestView(String id, LeaveType type, LocalDate startDate, LocalDate endDate,
                                int workingDays, LeaveStatus status, Instant createdAt,
                                String message, String approverName) {
 
